@@ -44,12 +44,24 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-            - name: Build and Push Docker Image
+      - name: Build and Push Other Microservices
+        if: matrix.service != 'cartservice'
         uses: docker/build-push-action@v7
         with:
           context: ./src/${{ matrix.service }}
-          file: ${{ matrix.service == 'cartservice' && './src/cartservice/src/Dockerfile' || format('./src/{0}/Dockerfile', matrix.service) }}
+          file: ./src/${{ matrix.service }}/Dockerfile
           push: true
           tags: |
             ${{ vars.DOCKERHUB_USERNAME }}/online-boutique-${{ matrix.service }}:latest
             ${{ vars.DOCKERHUB_USERNAME }}/online-boutique-${{ matrix.service }}:${{ github.sha }}
+
+      - name: Build and Push Cart Service
+        if: matrix.service == 'cartservice'
+        uses: docker/build-push-action@v7
+        with:
+          context: ./src/cartservice
+          file: ./src/cartservice/src/Dockerfile
+          push: true
+          tags: |
+            ${{ vars.DOCKERHUB_USERNAME }}/online-boutique-cartservice:latest
+            ${{ vars.DOCKERHUB_USERNAME }}/online-boutique-cartservice:${{ github.sha }}
