@@ -59,7 +59,7 @@ jobs:
         if: matrix.service == 'cartservice'
         uses: docker/build-push-action@v7
         with:
-          context: ./src/cartservice
+          context: ./src/cartservice/src
           file: ./src/cartservice/src/Dockerfile
           push: true
           tags: |
