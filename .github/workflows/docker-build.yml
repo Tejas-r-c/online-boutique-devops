@@ -1,4 +1,4 @@
-name: Online Boutique Docker CI
+name: Online Boutique Microservices CI
 
 on:
   push:
@@ -12,8 +12,24 @@ permissions:
 
 jobs:
   build-and-push:
-    name: Build and Push Frontend
+    name: Build ${{ matrix.service }}
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - frontend
+          - cartservice
+          - checkoutservice
+          - currencyservice
+          - emailservice
+          - paymentservice
+          - productcatalogservice
+          - recommendationservice
+          - shippingservice
+          - adservice
+          - loadgenerator
 
     steps:
       - name: Checkout Repository
@@ -28,12 +44,13 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and Push Frontend Image
+      - name: Build and Push Docker Image
         uses: docker/build-push-action@v7
         with:
-          context: ./src/frontend
-          file: ./src/frontend/Dockerfile
+          context: ./src/${{ matrix.service }}
+          file: ./src/${{ matrix.service }}/Dockerfile
           push: true
           tags: |
-            ${{ vars.DOCKERHUB_USERNAME }}/online-boutique-frontend:latest
-            ${{ vars.DOCKERHUB_USERNAME }}/online-boutique-frontend:${{ github.sha }}
+            ${{ vars.DOCKERHUB_USERNAME }}/online-boutique-${{ matrix.service }}:latest
+            ${{ vars.DOCKERHUB_USERNAME }}/online-boutique-${{ matrix.service }}:${{ github.sha }}
+            
