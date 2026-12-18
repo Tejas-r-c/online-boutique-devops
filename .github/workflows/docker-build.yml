@@ -44,13 +44,12 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and Push Docker Image
+            - name: Build and Push Docker Image
         uses: docker/build-push-action@v7
         with:
           context: ./src/${{ matrix.service }}
-          file: ./src/${{ matrix.service }}/Dockerfile
+          file: ${{ matrix.service == 'cartservice' && './src/cartservice/src/Dockerfile' || format('./src/{0}/Dockerfile', matrix.service) }}
           push: true
           tags: |
             ${{ vars.DOCKERHUB_USERNAME }}/online-boutique-${{ matrix.service }}:latest
             ${{ vars.DOCKERHUB_USERNAME }}/online-boutique-${{ matrix.service }}:${{ github.sha }}
-            
